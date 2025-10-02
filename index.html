@@ -1,0 +1,2623 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BrainSpark - The Ultimate Brain Teaser Game</title>
+      <link rel="icon" type="image/x-icon" href="image/favicon.png">
+<link rel="stylesheet" href="styles.css">
+</head>
+
+<body>
+    <div id="tsparticles"></div>
+    <a href="https://www.amitpandey.site/" style="text-decoration: none; color: white;">
+        <div class="creator-credit">
+            Created by Amit Pandey❤️
+        </div>
+    </a>
+    <div class="game-container">
+        <div class="brain-icon"></div>
+
+        <!-- Start Screen -->
+        <div id="start-screen" class="screen active">
+            <h1>BrainSpark ✨</h1>
+            <p class="subtitle">Challenge Your Mind with Tricky Puzzles!</p>
+            <p>Test your logical thinking and problem-solving skills with these brain teasers.</p>
+            <div class="high-score">High Score: <span id="high-score">0</span></div>
+            <h3>Select Language:</h3>
+            <button class="lang-btn" onclick="selectLanguage('english')">English</button>
+            <button class="lang-btn" onclick="selectLanguage('hindi')">हिन्दी</button>
+        </div>
+
+        <!-- Game Screen -->
+        <div id="game-screen" class="screen">
+            <div class="progress-bar">
+                <div class="progress" id="progress-bar"></div>
+            </div>
+            <div class="score-display">Score: <span id="score">0</span></div>
+            <div class="timer" id="timer">Time: 30s</div>
+
+            <div class="question-image">
+                <img id="question-img" src="" alt="Brain teaser puzzle image">
+            </div>
+
+            <div class="question-text" id="question-text"></div>
+
+            <div class="options-container" id="options-container"></div>
+
+            <button class="submit-btn" onclick="submitAnswer()">Submit Answer</button>
+        </div>
+
+        <!-- Result Screen -->
+        <div id="result-screen" class="screen">
+            <div class="result-message" id="result-message"></div>
+            <button class="next-btn" onclick="nextQuestion()">Next Question</button>
+        </div>
+
+        <!-- Game Over Screen -->
+        <div id="game-over-screen" class="screen">
+            <h2>Game Complete!</h2>
+            <div class="score-display">Final Score: <span id="final-score">0</span></div>
+            <div class="high-score">High Score: <span id="game-over-high-score">0</span></div>
+            <p id="performance-message"></p>
+            <button class="start-btn" onclick="restartGame()">Play Again</button>
+        </div>
+    </div>
+    <script src="https://cdn.jsdelivr.net/npm/tsparticles@2/tsparticles.bundle.min.js"></script>
+    <script>
+        tsParticles.load("tsparticles", {
+            fpsLimit: 60,
+            background: {
+                color: "#000"
+            },
+            particles: {
+                number: {
+                    value: 200,
+                    density: { enable: true, area: 800 }
+                },
+                color: { value: "#00ffea" },
+                shape: {
+                    type: "circle"
+                },
+                opacity: { value: 0.7 },
+                size: { value: 3 },
+                move: {
+                    enable: true,
+                    speed: 1,
+                    outModes: { default: "bounce" }
+                },
+                links: {
+                    enable: true,
+                    color: "#00ffea",
+                    distance: 120,
+                    opacity: 0.4
+                }
+            },
+            polygon: {
+                enable: true,
+                type: "inline",
+                move: { radius: 10 },
+                url: "https://upload.wikimedia.org/wikipedia/commons/2/20/Human_brain_silhouette.svg",
+                scale: 1.2,
+                inline: { arrangement: "equidistant" },
+                draw: { enable: true, stroke: { color: "rgba(255,255,255,0.2)" } }
+            }
+        });
+
+       const questions = [
+    {
+        "image": "/image/brain.gif",
+        "question": {
+            "english": "What has keys but can't open locks?",
+            "hindi": "किसके पास चाबियाँ हैं लेकिन वह ताले नहीं खोल सकता?"
+        },
+        "options": {
+            "english": [
+                "A door",
+                "A piano",
+                "A computer",
+                "A map"
+            ],
+            "hindi": [
+                "दरवाजा",
+                "पियानो",
+                "कंप्यूटर",
+                "नक्शा"
+            ]
+        },
+        "correct": 1
+    },
+    {
+        "image": "/image/brain.gif",
+        "question": {
+            "english": "I speak without a mouth and hear without ears. I have no body, but I come alive with wind. What am I?",
+            "hindi": "मैं बिना मुंह के बोलता हूँ और बिना कानों के सुनता हूँ। मेरा कोई शरीर नहीं है, लेकिन मैं हवा के साथ जीवित हो जाता हूँ। मैं क्या हूँ?"
+        },
+        "options": {
+            "english": [
+                "An echo",
+                "A thought",
+                "Music",
+                "A whisper"
+            ],
+            "hindi": [
+                "प्रतिध्वनि",
+                "विचार",
+                "संगीत",
+                "फुसफुसाहट"
+            ]
+        },
+        "correct": 0
+    },
+    {
+        "image": "/image/brain.gif",
+        "question": {
+            "english": "What comes once in a minute, twice in a moment, but never in a thousand years?",
+            "hindi": "क्या एक मिनट में एक बार, एक पल में दो बार आता है, लेकिन हजार साल में कभी नहीं?"
+        },
+        "options": {
+            "english": [
+                "The letter M",
+                "Time",
+                "Light",
+                "Sound"
+            ],
+            "hindi": [
+                "अक्षर M",
+                "समय",
+                "प्रकाश",
+                "ध्वनि"
+            ]
+        },
+        "correct": 0
+    },
+    {
+        "image": "/image/brain.gif",
+        "question": {
+            "english": "The more you take, the more you leave behind. What am I?",
+            "hindi": "जितना अधिक आप लेते हैं, उतना अधिक आप पीछे छोड़ते जाते हैं। मैं क्या हूँ?"
+        },
+        "options": {
+            "english": [
+                "Footsteps",
+                "Memories",
+                "Shadows",
+                "Time"
+            ],
+            "hindi": [
+                "पदचिन्ह",
+                "यादें",
+                "परछाई",
+                "समय"
+            ]
+        },
+        "correct": 0
+    },
+    {
+        "image": "/image/brain.gif",
+        "question": {
+            "english": "What gets wetter the more it dries?",
+            "hindi": "क्या जितना सुखाता है उतना ही गीला होता जाता है?"
+        },
+        "options": {
+            "english": [
+                "A towel",
+                "Rain",
+                "Soap",
+                "Sponge"
+            ],
+            "hindi": [
+                "तौलिया",
+                "बारिश",
+                "साबुन",
+                "स्पंज"
+            ]
+        },
+        "correct": 0
+    },
+    {
+        "image": "/image/brain.gif",
+        "question": {
+            "english": "What has to be broken before you can use it?",
+            "hindi": "किसे उपयोग करने से पहले तोड़ना पड़ता है?"
+        },
+        "options": {
+            "english": [
+                "An egg",
+                "A glass",
+                "A promise",
+                "A box"
+            ],
+            "hindi": [
+                "अंडा",
+                "काँच",
+                "वादा",
+                "डिब्बा"
+            ]
+        },
+        "correct": 0
+    },
+    {
+        "image": "/image/brain.gif",
+        "question": {
+            "english": "What has many teeth but cannot bite?",
+            "hindi": "किसके पास बहुत दांत होते हैं लेकिन काट नहीं सकता?"
+        },
+        "options": {
+            "english": [
+                "A comb",
+                "A saw",
+                "A zipper",
+                "All of the above"
+            ],
+            "hindi": [
+                "कंघी",
+                "आरी",
+                "जिपर",
+                "उपरोक्त सभी"
+            ]
+        },
+        "correct": 3
+    },
+    {
+        "image": "/image/brain.gif",
+        "question": {
+            "english": "What runs but never walks, has a bed but never sleeps?",
+            "hindi": "क्या दौड़ता है लेकिन कभी चलता नहीं, बिस्तर होता है लेकिन सोता नहीं?"
+        },
+        "options": {
+            "english": [
+                "A river",
+                "A train",
+                "Time",
+                "A shadow"
+            ],
+            "hindi": [
+                "नदी",
+                "ट्रेन",
+                "समय",
+                "परछाई"
+            ]
+        },
+        "correct": 0
+    },
+    {
+        "image": "/image/brain.gif",
+        "question": {
+            "english": "The more of me you take, the more you leave behind. What am I?",
+            "hindi": "जितना अधिक आप मुझे लेते हैं, उतना ही आप पीछे छोड़ते हैं। मैं क्या हूँ?"
+        },
+        "options": {
+            "english": [
+                "Footsteps",
+                "Breath",
+                "Memories",
+                "Shadows"
+            ],
+            "hindi": [
+                "पदचिन्ह",
+                "साँस",
+                "यादें",
+                "परछाई"
+            ]
+        },
+        "correct": 0
+    },
+    {
+        "image": "/image/brain.gif",
+        "question": {
+            "english": "If you have me, you want to share me. If you share me, you haven't got me. What am I?",
+            "hindi": "अगर मेरे पास है, तो आप मुझे साझा करना चाहते हैं। अगर आप मुझे साझा करते हैं, तो मेरे पास नहीं है। मैं क्या हूँ?"
+        },
+        "options": {
+            "english": [
+                "A secret",
+                "Money",
+                "Knowledge",
+                "Time"
+            ],
+            "hindi": [
+                "रहस्य",
+                "पैसे",
+                "ज्ञान",
+                "समय"
+            ]
+        },
+        "correct": 0
+    },
+    // Original questions 10–59 (repetitions of the first 10 questions, as provided)
+    {
+        "image": "/image/brain.gif",
+        "question": {
+            "english": "What has keys but can't open locks?",
+            "hindi": "किसके पास चाबियाँ हैं लेकिन वह ताले नहीं खोल सकता?"
+        },
+        "options": {
+            "english": [
+                "A door",
+                "A piano",
+                "A computer",
+                "A map"
+            ],
+            "hindi": [
+                "दरवाजा",
+                "पियानो",
+                "कंप्यूटर",
+                "नक्शा"
+            ]
+        },
+        "correct": 1
+    },
+    {
+        "image": "/image/brain.gif",
+        "question": {
+            "english": "I speak without a mouth and hear without ears. I have no body, but I come alive with wind. What am I?",
+            "hindi": "मैं बिना मुंह के बोलता हूँ और बिना कानों के सुनता हूँ। मेरा कोई शरीर नहीं है, लेकिन मैं हवा के साथ जीवित हो जाता हूँ। मैं क्या हूँ?"
+        },
+        "options": {
+            "english": [
+                "An echo",
+                "A thought",
+                "Music",
+                "A whisper"
+            ],
+            "hindi": [
+                "प्रतिध्वनि",
+                "विचार",
+                "संगीत",
+                "फुसफुसाहट"
+            ]
+        },
+        "correct": 0
+    },
+    {
+        "image": "/image/brain.gif",
+        "question": {
+            "english": "What comes once in a minute, twice in a moment, but never in a thousand years?",
+            "hindi": "क्या एक मिनट में एक बार, एक पल में दो बार आता है, लेकिन हजार साल में कभी नहीं?"
+        },
+        "options": {
+            "english": [
+                "The letter M",
+                "Time",
+                "Light",
+                "Sound"
+            ],
+            "hindi": [
+                "अक्षर M",
+                "समय",
+                "प्रकाश",
+                "ध्वनि"
+            ]
+        },
+        "correct": 0
+    },
+    {
+        "image": "/image/brain.gif",
+        "question": {
+            "english": "The more you take, the more you leave behind. What am I?",
+            "hindi": "जितना अधिक आप लेते हैं, उतना अधिक आप पीछे छोड़ते जाते हैं। मैं क्या हूँ?"
+        },
+        "options": {
+            "english": [
+                "Footsteps",
+                "Memories",
+                "Shadows",
+                "Time"
+            ],
+            "hindi": [
+                "पदचिन्ह",
+                "यादें",
+                "परछाई",
+                "समय"
+            ]
+        },
+        "correct": 0
+    },
+    {
+        "image": "/image/brain.gif",
+        "question": {
+            "english": "What gets wetter the more it dries?",
+            "hindi": "क्या जितना सुखाता है उतना ही गीला होता जाता है?"
+        },
+        "options": {
+            "english": [
+                "A towel",
+                "Rain",
+                "Soap",
+                "Sponge"
+            ],
+            "hindi": [
+                "तौलिया",
+                "बारिश",
+                "साबुन",
+                "स्पंज"
+            ]
+        },
+        "correct": 0
+    },
+    {
+        "image": "/image/brain.gif",
+        "question": {
+            "english": "What has to be broken before you can use it?",
+            "hindi": "किसे उपयोग करने से पहले तोड़ना पड़ता है?"
+        },
+        "options": {
+            "english": [
+                "An egg",
+                "A glass",
+                "A promise",
+                "A box"
+            ],
+            "hindi": [
+                "अंडा",
+                "काँच",
+                "वादा",
+                "डिब्बा"
+            ]
+        },
+        "correct": 0
+    },
+    {
+        "image": "/image/brain.gif",
+        "question": {
+            "english": "What has many teeth but cannot bite?",
+            "hindi": "किसके पास बहुत दांत होते हैं लेकिन काट नहीं सकता?"
+        },
+        "options": {
+            "english": [
+                "A comb",
+                "A saw",
+                "A zipper",
+                "All of the above"
+            ],
+            "hindi": [
+                "कंघी",
+                "आरी",
+                "जिपर",
+                "उपरोक्त सभी"
+            ]
+        },
+        "correct": 3
+    },
+    {
+        "image": "/image/brain.gif",
+        "question": {
+            "english": "What runs but never walks, has a bed but never sleeps?",
+            "hindi": "क्या दौड़ता है लेकिन कभी चलता नहीं, बिस्तर होता है लेकिन सोता नहीं?"
+        },
+        "options": {
+            "english": [
+                "A river",
+                "A train",
+                "Time",
+                "A shadow"
+            ],
+            "hindi": [
+                "नदी",
+                "ट्रेन",
+                "समय",
+                "परछाई"
+            ]
+        },
+        "correct": 0
+    },
+    {
+        "image": "/image/brain.gif",
+        "question": {
+            "english": "The more of me you take, the more you leave behind. What am I?",
+            "hindi": "जितना अधिक आप मुझे लेते हैं, उतना ही आप पीछे छोड़ते हैं। मैं क्या हूँ?"
+        },
+        "options": {
+            "english": [
+                "Footsteps",
+                "Breath",
+                "Memories",
+                "Shadows"
+            ],
+            "hindi": [
+                "पदचिन्ह",
+                "साँस",
+                "यादें",
+                "परछाई"
+            ]
+        },
+        "correct": 0
+    },
+    {
+        "image": "/image/brain.gif",
+        "question": {
+            "english": "If you have me, you want to share me. If you share me, you haven't got me. What am I?",
+            "hindi": "अगर मेरे पास है, तो आप मुझे साझा करना चाहते हैं। अगर आप मुझे साझा करते हैं, तो मेरे पास नहीं है। मैं क्या हूँ?"
+        },
+        "options": {
+            "english": [
+                "A secret",
+                "Money",
+                "Knowledge",
+                "Time"
+            ],
+            "hindi": [
+                "रहस्य",
+                "पैसे",
+                "ज्ञान",
+                "समय"
+            ]
+        },
+        "correct": 0
+    },
+    {
+        "image": "/image/brain.gif",
+        "question": {
+            "english": "What has keys but can't open locks?",
+            "hindi": "किसके पास चाबियाँ हैं लेकिन वह ताले नहीं खोल सकता?"
+        },
+        "options": {
+            "english": [
+                "A door",
+                "A piano",
+                "A computer",
+                "A map"
+            ],
+            "hindi": [
+                "दरवाजा",
+                "पियानो",
+                "कंप्यूटर",
+                "नक्शा"
+            ]
+        },
+        "correct": 1
+    },
+    {
+        "image": "/image/brain.gif",
+        "question": {
+            "english": "I speak without a mouth and hear without ears. I have no body, but I come alive with wind. What am I?",
+            "hindi": "मैं बिना मुंह के बोलता हूँ और बिना कानों के सुनता हूँ। मेरा कोई शरीर नहीं है, लेकिन मैं हवा के साथ जीवित हो जाता हूँ। मैं क्या हूँ?"
+        },
+        "options": {
+            "english": [
+                "An echo",
+                "A thought",
+                "Music",
+                "A whisper"
+            ],
+            "hindi": [
+                "प्रतिध्वनि",
+                "विचार",
+                "संगीत",
+                "फुसफुसाहट"
+            ]
+        },
+        "correct": 0
+    },
+    {
+        "image": "/image/brain.gif",
+        "question": {
+            "english": "What comes once in a minute, twice in a moment, but never in a thousand years?",
+            "hindi": "क्या एक मिनट में एक बार, एक पल में दो बार आता है, लेकिन हजार साल में कभी नहीं?"
+        },
+        "options": {
+            "english": [
+                "The letter M",
+                "Time",
+                "Light",
+                "Sound"
+            ],
+            "hindi": [
+                "अक्षर M",
+                "समय",
+                "प्रकाश",
+                "ध्वनि"
+            ]
+        },
+        "correct": 0
+    },
+    {
+        "image": "/image/brain.gif",
+        "question": {
+            "english": "The more you take, the more you leave behind. What am I?",
+            "hindi": "जितना अधिक आप लेते हैं, उतना अधिक आप पीछे छोड़ते जाते हैं। मैं क्या हूँ?"
+        },
+        "options": {
+            "english": [
+                "Footsteps",
+                "Memories",
+                "Shadows",
+                "Time"
+            ],
+            "hindi": [
+                "पदचिन्ह",
+                "यादें",
+                "परछाई",
+                "समय"
+            ]
+        },
+        "correct": 0
+    },
+    {
+        "image": "/image/brain.gif",
+        "question": {
+            "english": "What gets wetter the more it dries?",
+            "hindi": "क्या जितना सुखाता है उतना ही गीला होता जाता है?"
+        },
+        "options": {
+            "english": [
+                "A towel",
+                "Rain",
+                "Soap",
+                "Sponge"
+            ],
+            "hindi": [
+                "तौलिया",
+                "बारिश",
+                "साबुन",
+                "स्पंज"
+            ]
+        },
+        "correct": 0
+    },
+    {
+        "image": "/image/brain.gif",
+        "question": {
+            "english": "What has to be broken before you can use it?",
+            "hindi": "किसे उपयोग करने से पहले तोड़ना पड़ता है?"
+        },
+        "options": {
+            "english": [
+                "An egg",
+                "A glass",
+                "A promise",
+                "A box"
+            ],
+            "hindi": [
+                "अंडा",
+                "काँच",
+                "वादा",
+                "डिब्बा"
+            ]
+        },
+        "correct": 0
+    },
+    {
+        "image": "/image/brain.gif",
+        "question": {
+            "english": "What has many teeth but cannot bite?",
+            "hindi": "किसके पास बहुत दांत होते हैं लेकिन काट नहीं सकता?"
+        },
+        "options": {
+            "english": [
+                "A comb",
+                "A saw",
+                "A zipper",
+                "All of the above"
+            ],
+            "hindi": [
+                "कंघी",
+                "आरी",
+                "जिपर",
+                "उपरोक्त सभी"
+            ]
+        },
+        "correct": 3
+    },
+    {
+        "image": "/image/brain.gif",
+        "question": {
+            "english": "What runs but never walks, has a bed but never sleeps?",
+            "hindi": "क्या दौड़ता है लेकिन कभी चलता नहीं, बिस्तर होता है लेकिन सोता नहीं?"
+        },
+        "options": {
+            "english": [
+                "A river",
+                "A train",
+                "Time",
+                "A shadow"
+            ],
+            "hindi": [
+                "नदी",
+                "ट्रेन",
+                "समय",
+                "परछाई"
+            ]
+        },
+        "correct": 0
+    },
+    {
+        "image": "/image/brain.gif",
+        "question": {
+            "english": "The more of me you take, the more you leave behind. What am I?",
+            "hindi": "जितना अधिक आप मुझे लेते हैं, उतना ही आप पीछे छोड़ते हैं। मैं क्या हूँ?"
+        },
+        "options": {
+            "english": [
+                "Footsteps",
+                "Breath",
+                "Memories",
+                "Shadows"
+            ],
+            "hindi": [
+                "पदचिन्ह",
+                "साँस",
+                "यादें",
+                "परछाई"
+            ]
+        },
+        "correct": 0
+    },
+    {
+        "image": "/image/brain.gif",
+        "question": {
+            "english": "If you have me, you want to share me. If you share me, you haven't got me. What am I?",
+            "hindi": "अगर मेरे पास है, तो आप मुझे साझा करना चाहते हैं। अगर आप मुझे साझा करते हैं, तो मेरे पास नहीं है। मैं क्या हूँ?"
+        },
+        "options": {
+            "english": [
+                "A secret",
+                "Money",
+                "Knowledge",
+                "Time"
+            ],
+            "hindi": [
+                "रहस्य",
+                "पैसे",
+                "ज्ञान",
+                "समय"
+            ]
+        },
+        "correct": 0
+    },
+    {
+        "image": "/image/brain.gif",
+        "question": {
+            "english": "What has keys but can't open locks?",
+            "hindi": "किसके पास चाबियाँ हैं लेकिन वह ताले नहीं खोल सकता?"
+        },
+        "options": {
+            "english": [
+                "A door",
+                "A piano",
+                "A computer",
+                "A map"
+            ],
+            "hindi": [
+                "दरवाजा",
+                "पियानो",
+                "कंप्यूटर",
+                "नक्शा"
+            ]
+        },
+        "correct": 1
+    },
+    {
+        "image": "/image/brain.gif",
+        "question": {
+            "english": "I speak without a mouth and hear without ears. I have no body, but I come alive with wind. What am I?",
+            "hindi": "मैं बिना मुंह के बोलता हूँ और बिना कानों के सुनता हूँ। मेरा कोई शरीर नहीं है, लेकिन मैं हवा के साथ जीवित हो जाता हूँ। मैं क्या हूँ?"
+        },
+        "options": {
+            "english": [
+                "An echo",
+                "A thought",
+                "Music",
+                "A whisper"
+            ],
+            "hindi": [
+                "प्रतिध्वनि",
+                "विचार",
+                "संगीत",
+                "फुसफुसाहट"
+            ]
+        },
+        "correct": 0
+    },
+    {
+        "image": "/image/brain.gif",
+        "question": {
+            "english": "What comes once in a minute, twice in a moment, but never in a thousand years?",
+            "hindi": "क्या एक मिनट में एक बार, एक पल में दो बार आता है, लेकिन हजार साल में कभी नहीं?"
+        },
+        "options": {
+            "english": [
+                "The letter M",
+                "Time",
+                "Light",
+                "Sound"
+            ],
+            "hindi": [
+                "अक्षर M",
+                "समय",
+                "प्रकाश",
+                "ध्वनि"
+            ]
+        },
+        "correct": 0
+    },
+    {
+        "image": "/image/brain.gif",
+        "question": {
+            "english": "The more you take, the more you leave behind. What am I?",
+            "hindi": "जितना अधिक आप लेते हैं, उतना अधिक आप पीछे छोड़ते जाते हैं। मैं क्या हूँ?"
+        },
+        "options": {
+            "english": [
+                "Footsteps",
+                "Memories",
+                "Shadows",
+                "Time"
+            ],
+            "hindi": [
+                "पदचिन्ह",
+                "यादें",
+                "परछाई",
+                "समय"
+            ]
+        },
+        "correct": 0
+    },
+    {
+        "image": "/image/brain.gif",
+        "question": {
+            "english": "What gets wetter the more it dries?",
+            "hindi": "क्या जितना सुखाता है उतना ही गीला होता जाता है?"
+        },
+        "options": {
+            "english": [
+                "A towel",
+                "Rain",
+                "Soap",
+                "Sponge"
+            ],
+            "hindi": [
+                "तौलिया",
+                "बारिश",
+                "साबुन",
+                "स्पंज"
+            ]
+        },
+        "correct": 0
+    },
+    {
+        "image": "/image/brain.gif",
+        "question": {
+            "english": "What has to be broken before you can use it?",
+            "hindi": "किसे उपयोग करने से पहले तोड़ना पड़ता है?"
+        },
+        "options": {
+            "english": [
+                "An egg",
+                "A glass",
+                "A promise",
+                "A box"
+            ],
+            "hindi": [
+                "अंडा",
+                "काँच",
+                "वादा",
+                "डिब्बा"
+            ]
+        },
+        "correct": 0
+    },
+    {
+        "image": "/image/brain.gif",
+        "question": {
+            "english": "What has many teeth but cannot bite?",
+            "hindi": "किसके पास बहुत दांत होते हैं लेकिन काट नहीं सकता?"
+        },
+        "options": {
+            "english": [
+                "A comb",
+                "A saw",
+                "A zipper",
+                "All of the above"
+            ],
+            "hindi": [
+                "कंघी",
+                "आरी",
+                "जिपर",
+                "उपरोक्त सभी"
+            ]
+        },
+        "correct": 3
+    },
+    {
+        "image": "/image/brain.gif",
+        "question": {
+            "english": "What runs but never walks, has a bed but never sleeps?",
+            "hindi": "क्या दौड़ता है लेकिन कभी चलता नहीं, बिस्तर होता है लेकिन सोता नहीं?"
+        },
+        "options": {
+            "english": [
+                "A river",
+                "A train",
+                "Time",
+                "A shadow"
+            ],
+            "hindi": [
+                "नदी",
+                "ट्रेन",
+                "समय",
+                "परछाई"
+            ]
+        },
+        "correct": 0
+    },
+    {
+        "image": "/image/brain.gif",
+        "question": {
+            "english": "The more of me you take, the more you leave behind. What am I?",
+            "hindi": "जितना अधिक आप मुझे लेते हैं, उतना ही आप पीछे छोड़ते हैं। मैं क्या हूँ?"
+        },
+        "options": {
+            "english": [
+                "Footsteps",
+                "Breath",
+                "Memories",
+                "Shadows"
+            ],
+            "hindi": [
+                "पदचिन्ह",
+                "साँस",
+                "यादें",
+                "परछाई"
+            ]
+        },
+        "correct": 0
+    },
+    {
+        "image": "/image/brain.gif",
+        "question": {
+            "english": "If you have me, you want to share me. If you share me, you haven't got me. What am I?",
+            "hindi": "अगर मेरे पास है, तो आप मुझे साझा करना चाहते हैं। अगर आप मुझे साझा करते हैं, तो मेरे पास नहीं है। मैं क्या हूँ?"
+        },
+        "options": {
+            "english": [
+                "A secret",
+                "Money",
+                "Knowledge",
+                "Time"
+            ],
+            "hindi": [
+                "रहस्य",
+                "पैसे",
+                "ज्ञान",
+                "समय"
+            ]
+        },
+        "correct": 0
+    },
+    // Additional unique questions starting from index 60
+    {
+        "image": "/image/brain.gif",
+        "question": {
+            "english": "What has a neck but no head, a body but no legs, and arms but no hands?",
+            "hindi": "किसके पास गर्दन है लेकिन सिर नहीं, शरीर है लेकिन पैर नहीं, और भुजाएँ हैं लेकिन हाथ नहीं?"
+        },
+        "options": {
+            "english": [
+                "A shirt",
+                "A snake",
+                "A robot",
+                "A tree"
+            ],
+            "hindi": [
+                "कमीज",
+                "साँप",
+                "रोबोट",
+                "पेड़"
+            ]
+        },
+        "correct": 0
+    },
+    {
+        "image": "/image/brain.gif",
+        "question": {
+            "english": "What can travel around the world while staying in a corner?",
+            "hindi": "क्या एक कोने में रहते हुए पूरी दुनिया की यात्रा कर सकता है?"
+        },
+        "options": {
+            "english": [
+                "A stamp",
+                "A dream",
+                "A cloud",
+                "A map"
+            ],
+            "hindi": [
+                "डाक टिकट",
+                "सपना",
+                "बादल",
+                "नक्शा"
+            ]
+        },
+        "correct": 0
+    },
+    {
+        "image": "/image/brain.gif",
+        "question": {
+            "english": "What has a heart that doesn’t beat?",
+            "hindi": "किसका दिल है जो धड़कता नहीं?"
+        },
+        "options": {
+            "english": [
+                "An artichoke",
+                "A stone",
+                "A clock",
+                "A book"
+            ],
+            "hindi": [
+                "आटिचोक",
+                "पत्थर",
+                "घड़ी",
+                "किताब"
+            ]
+        },
+        "correct": 0
+    },
+    {
+        "image": "/image/brain.gif",
+        "question": {
+            "english": "What can you catch but not throw?",
+            "hindi": "क्या आप पकड़ सकते हैं लेकिन फेंक नहीं सकते?"
+        },
+        "options": {
+            "english": [
+                "A cold",
+                "A ball",
+                "A fish",
+                "A wave"
+            ],
+            "hindi": [
+                "सर्दी",
+                "गेंद",
+                "मछली",
+                "लहर"
+            ]
+        },
+        "correct": 0
+    },
+    {
+        "image": "/image/brain.gif",
+        "question": {
+            "english": "What has cities but no houses, forests but no trees, and rivers but no water?",
+            "hindi": "किसके पास शहर हैं लेकिन घर नहीं, जंगल हैं लेकिन पेड़ नहीं, और नदियाँ हैं लेकिन पानी नहीं?"
+        },
+        "options": {
+            "english": [
+                "A map",
+                "A painting",
+                "A dream",
+                "A book"
+            ],
+            "hindi": [
+                "नक्शा",
+                "चित्र",
+                "सपना",
+                "किताब"
+            ]
+        },
+        "correct": 0
+    },
+    {
+        "image": "/image/brain.gif",
+        "question": {
+            "english": "What can fill a room but takes up no space?",
+            "hindi": "क्या एक कमरे को भर सकता है लेकिन कोई जगह नहीं लेता?"
+        },
+        "options": {
+            "english": [
+                "Light",
+                "Air",
+                "Sound",
+                "Smell"
+            ],
+            "hindi": [
+                "प्रकाश",
+                "हवा",
+                "ध्वनि",
+                "गंध"
+            ]
+        },
+        "correct": 0
+    },
+    {
+        "image": "/image/brain.gif",
+        "question": {
+            "english": "What has one eye but cannot see?",
+            "hindi": "किसके पास एक आँख है लेकिन वह देख नहीं सकता?"
+        },
+        "options": {
+            "english": [
+                "A needle",
+                "A storm",
+                "A potato",
+                "A button"
+            ],
+            "hindi": [
+                "सुई",
+                "तूफान",
+                "आलू",
+                "बटन"
+            ]
+        },
+        "correct": 0
+    },
+    {
+        "image": "/image/brain.gif",
+        "question": {
+            "english": "What is always in front of you but cannot be seen?",
+            "hindi": "क्या हमेशा आपके सामने होता है लेकिन देखा नहीं जा सकता?"
+        },
+        "options": {
+            "english": [
+                "The future",
+                "A mirror",
+                "A shadow",
+                "A dream"
+            ],
+            "hindi": [
+                "भविष्य",
+                "दर्पण",
+                "परछाई",
+                "सपना"
+            ]
+        },
+        "correct": 0
+    },
+    {
+        "image": "/image/brain.gif",
+        "question": {
+            "english": "What has a thumb and four fingers but is not alive?",
+            "hindi": "किसके पास अंगूठा और चार उंगलियाँ हैं लेकिन वह जीवित नहीं है?"
+        },
+        "options": {
+            "english": [
+                "A glove",
+                "A statue",
+                "A painting",
+                "A robot"
+            ],
+            "hindi": [
+                "दस्ताना",
+                "मूर्ति",
+                "चित्र",
+                "रोबोट"
+            ]
+        },
+        "correct": 0
+    },
+    {
+        "image": "/image/brain.gif",
+        "question": {
+            "english": "What can you break, even if you never pick it up or touch it?",
+            "hindi": "क्या आप तोड़ सकते हैं, भले ही आप उसे कभी उठाएँ या छुएँ नहीं?"
+        },
+        "options": {
+            "english": [
+                "A promise",
+                "A glass",
+                "A stick",
+                "A stone"
+            ],
+            "hindi": [
+                "वादा",
+                "काँच",
+                "डंडा",
+                "पत्थर"
+            ]
+        },
+        "correct": 0
+    },
+    {
+        "image": "/image/brain.gif",
+        "question": {
+            "english": "What has a head, a tail, is brown, and has no legs?",
+            "hindi": "किसके पास सिर, पूँछ, भूरा रंग है, और कोई पैर नहीं है?"
+        },
+        "options": {
+            "english": [
+                "A penny",
+                "A snake",
+                "A worm",
+                "A coin"
+            ],
+            "hindi": [
+                "पैसा",
+                "साँप",
+                "कीड़ा",
+                "सिक्का"
+            ]
+        },
+        "correct": 0
+    },
+    {
+        "image": "/image/brain.gif",
+        "question": {
+            "english": "What goes up but never comes down?",
+            "hindi": "क्या ऊपर जाता है लेकिन कभी नीचे नहीं आता?"
+        },
+        "options": {
+            "english": [
+                "Your age",
+                "A balloon",
+                "Smoke",
+                "A rocket"
+            ],
+            "hindi": [
+                "आपकी उम्र",
+                "गुब्बारा",
+                "धुआँ",
+                "रॉकेट"
+            ]
+        },
+        "correct": 0
+    },
+    {
+        "image": "/image/brain.gif",
+        "question": {
+            "english": "What has a bottom at the top?",
+            "hindi": "किसका तल ऊपर होता है?"
+        },
+        "options": {
+            "english": [
+                "A leg",
+                "A bottle",
+                "A hill",
+                "A ladder"
+            ],
+            "hindi": [
+                "पैर",
+                "बोतल",
+                "पहाड़ी",
+                "सीढ़ी"
+            ]
+        },
+        "correct": 0
+    },
+    {
+        "image": "/image/brain.gif",
+        "question": {
+            "english": "What can you keep after giving it to someone?",
+            "hindi": "क्या आप किसी को देने के बाद भी रख सकते हैं?"
+        },
+        "options": {
+            "english": [
+                "Your word",
+                "Money",
+                "A gift",
+                "Time"
+            ],
+            "hindi": [
+                "आपका वचन",
+                "पैसे",
+                "उपहार",
+                "समय"
+            ]
+        },
+        "correct": 0
+    },
+    {
+        "image": "/image/brain.gif",
+        "question": {
+            "english": "What has four wheels and flies?",
+            "hindi": "किसके पास चार पहिए हैं और वह उड़ता है?"
+        },
+        "options": {
+            "english": [
+                "An airplane",
+                "A wagon",
+                "A skateboard",
+                "A car"
+            ],
+            "hindi": [
+                "हवाई जहाज",
+                "वैगन",
+                "स्केटबोर्ड",
+                "कार"
+            ]
+        },
+        "correct": 0
+    },
+    {
+        "image": "/image/brain.gif",
+        "question": {
+            "english": "What has a spine but no bones?",
+            "hindi": "किसके पास रीढ़ है लेकिन हड्डियाँ नहीं हैं?"
+        },
+        "options": {
+            "english": [
+                "A book",
+                "A snake",
+                "A fish",
+                "A ladder"
+            ],
+            "hindi": [
+                "किताब",
+                "साँप",
+                "मछली",
+                "सीढ़ी"
+            ]
+        },
+        "correct": 0
+    },
+    {
+        "image": "/image/brain.gif",
+        "question": {
+            "english": "What is full of holes but still holds water?",
+            "hindi": "क्या छेदों से भरा है लेकिन फिर भी पानी रखता है?"
+        },
+        "options": {
+            "english": [
+                "A sponge",
+                "A net",
+                "A bucket",
+                "A sieve"
+            ],
+            "hindi": [
+                "स्पंज",
+                "जाल",
+                "बाल्टी",
+                "छलनी"
+            ]
+        },
+        "correct": 0
+    },
+    {
+        "image": "/image/brain.gif",
+        "question": {
+            "english": "What can run but has no legs?",
+            "hindi": "क्या दौड़ सकता है लेकिन उसके पास पैर नहीं हैं?"
+        },
+        "options": {
+            "english": [
+                "Water",
+                "A car",
+                "A dream",
+                "A clock"
+            ],
+            "hindi": [
+                "पानी",
+                "कार",
+                "सपना",
+                "घड़ी"
+            ]
+        },
+        "correct": 0
+    },
+    {
+        "image": "/image/brain.gif",
+        "question": {
+            "english": "What has hands but cannot clap?",
+            "hindi": "किसके पास हाथ हैं लेकिन वह ताली नहीं बजा सकता?"
+        },
+        "options": {
+            "english": [
+                "A clock",
+                "A robot",
+                "A statue",
+                "A glove"
+            ],
+            "hindi": [
+                "घड़ी",
+                "रोबोट",
+                "मूर्ति",
+                "दस्ताना"
+            ]
+        },
+        "correct": 0
+    },
+    {
+        "image": "/image/brain.gif",
+        "question": {
+            "english": "What has a face but no eyes, nose, or mouth?",
+            "hindi": "किसके पास चेहरा है लेकिन आँखें, नाक, या मुँह नहीं है?"
+        },
+        "options": {
+            "english": [
+                "A coin",
+                "A mirror",
+                "A clock",
+                "A book"
+            ],
+            "hindi": [
+                "सिक्का",
+                "दर्पण",
+                "घड़ी",
+                "किताब"
+            ]
+        },
+        "correct": 0
+    },
+    {
+        "image": "/image/brain.gif",
+        "question": {
+            "english": "What has wings but cannot fly?",
+            "hindi": "किसके पास पंख हैं लेकिन वह उड़ नहीं सकता?"
+        },
+        "options": {
+            "english": [
+                "A book",
+                "A plane",
+                "A bird",
+                "A kite"
+            ],
+            "hindi": [
+                "किताब",
+                "हवाई जहाज",
+                "पक्षी",
+                "पतंग"
+            ]
+        },
+        "correct": 0
+    },
+    {
+        "image": "/image/brain.gif",
+        "question": {
+            "english": "What can you hold in your right hand but not in your left?",
+            "hindi": "क्या आप अपने दाहिने हाथ में पकड़ सकते हैं लेकिन बाएँ हाथ में नहीं?"
+        },
+        "options": {
+            "english": [
+                "Your left hand",
+                "A ball",
+                "A book",
+                "A pen"
+            ],
+            "hindi": [
+                "आपका बायाँ हाथ",
+                "गेंद",
+                "किताब",
+                "पेन"
+            ]
+        },
+        "correct": 0
+    },
+    {
+        "image": "/image/brain.gif",
+        "question": {
+            "english": "What gets sharper the more you use it?",
+            "hindi": "क्या जितना अधिक आप उपयोग करते हैं उतना ही तेज होता जाता है?"
+        },
+        "options": {
+            "english": [
+                "Your mind",
+                "A knife",
+                "A pencil",
+                "A saw"
+            ],
+            "hindi": [
+                "आपका दिमाग",
+                "चाकू",
+                "पेंसिल",
+                "आरी"
+            ]
+        },
+        "correct": 0
+    },
+    {
+        "image": "/image/brain.gif",
+        "question": {
+            "english": "What has a mouth but cannot eat?",
+            "hindi": "किसके पास मुँह है लेकिन वह खा नहीं सकता?"
+        },
+        "options": {
+            "english": [
+                "A river",
+                "A bottle",
+                "A cave",
+                "A pipe"
+            ],
+            "hindi": [
+                "नदी",
+                "बोतल",
+                "गुफा",
+                "पाइप"
+            ]
+        },
+        "correct": 0
+    },
+    {
+        "image": "/image/brain.gif",
+        "question": {
+            "english": "What has a tongue but cannot talk?",
+            "hindi": "किसके पास जीभ है लेकिन वह बोल नहीं सकता?"
+        },
+        "options": {
+            "english": [
+                "A shoe",
+                "A snake",
+                "A book",
+                "A bell"
+            ],
+            "hindi": [
+                "जूता",
+                "साँप",
+                "किताब",
+                "घंटी"
+            ]
+        },
+        "correct": 0
+    },
+       {
+        "image": "/image/brain.gif",
+        "question": {
+            "english": "What has a handle but no door?",
+            "hindi": "किसके पास हैंडल है लेकिन दरवाजा नहीं है?"
+        },
+        "options": {
+            "english": ["A mug", "A window", "A key", "A book"],
+            "hindi": ["मग", "खिड़की", "चाबी", "किताब"]
+        },
+        "correct": 0
+    },
+    {
+        "image": "/image/brain.gif",
+        "question": {
+            "english": "What falls but never breaks?",
+            "hindi": "क्या गिरता है लेकिन कभी टूटता नहीं?"
+        },
+        "options": {
+            "english": ["Rain", "A glass", "A plate", "A stone"],
+            "hindi": ["बारिश", "काँच", "प्लेट", "पत्थर"]
+        },
+        "correct": 0
+    },
+    {
+        "image": "/image/brain.gif",
+        "question": {
+            "english": "What begins with T, ends with T, and has T in it?",
+            "hindi": "क्या T से शुरू होता है, T पर खत्म होता है, और उसमें T है?"
+        },
+        "options": {
+            "english": ["A teapot", "A table", "A tree", "A tent"],
+            "hindi": ["चायदान", "मेज", "पेड़", "तंबू"]
+        },
+        "correct": 0
+    },
+    {
+        "image": "/image/brain.gif",
+        "question": {
+            "english": "What is taken from you before you get it?",
+            "hindi": "क्या आपके पास से लिया जाता है इससे पहले कि आप इसे प्राप्त करें?"
+        },
+        "options": {
+            "english": ["Your picture", "Your money", "Your time", "Your name"],
+            "hindi": ["आपकी तस्वीर", "आपके पैसे", "आपका समय", "आपका नाम"]
+        },
+        "correct": 0
+    },
+    {
+        "image": "/image/brain.gif",
+        "question": {
+            "english": "What has a lid but no head?",
+            "hindi": "किसके पास ढक्कन है लेकिन सिर नहीं है?"
+        },
+        "options": {
+            "english": ["A pot", "A bottle", "A jar", "A hat"],
+            "hindi": ["हांडी", "बोतल", "जग", "टोपी"]
+        },
+        "correct": 0
+    },
+    {
+        "image": "/image/brain.gif",
+        "question": {
+            "english": "What can you give and keep at the same time?",
+            "hindi": "क्या आप दे सकते हैं और साथ ही रख सकते हैं?"
+        },
+        "options": {
+            "english": ["Advice", "Money", "A gift", "Time"],
+            "hindi": ["सलाह", "पैसे", "उपहार", "समय"]
+        },
+        "correct": 0
+    },
+    {
+        "image": "/image/brain.gif",
+        "question": {
+            "english": "What is always coming but never arrives?",
+            "hindi": "क्या हमेशा आ रहा है लेकिन कभी नहीं पहुँचता?"
+        },
+        "options": {
+            "english": ["Tomorrow", "Yesterday", "Today", "A dream"],
+            "hindi": ["कल", "बीता हुआ कल", "आज", "सपना"]
+        },
+        "correct": 0
+    },
+    {
+        "image": "/image/brain.gif",
+        "question": {
+            "english": "What has a shadow but no substance?",
+            "hindi": "किसके पास परछाई है लेकिन कोई पदार्थ नहीं है?"
+        },
+        "options": {
+            "english": ["A reflection", "A cloud", "A stone", "A tree"],
+            "hindi": ["प्रतिबिंब", "बादल", "पत्थर", "पेड़"]
+        },
+        "correct": 0
+    },
+    {
+        "image": "/image/brain.gif",
+        "question": {
+            "english": "What has a voice but no throat?",
+            "hindi": "किसके पास आवाज है लेकिन गला नहीं है?"
+        },
+        "options": {
+            "english": ["A bell", "A person", "A bird", "A whistle"],
+            "hindi": ["घंटी", "व्यक्ति", "पक्षी", "सीटी"]
+        },
+        "correct": 0
+    },
+    {
+        "image": "/image/brain.gif",
+        "question": {
+            "english": "What is light as a feather but even the strongest cannot hold it for long?",
+            "hindi": "क्या पंख की तरह हल्का है लेकिन सबसे ताकतवर भी इसे लंबे समय तक नहीं पकड़ सकता?"
+        },
+        "options": {
+            "english": ["Breath", "A feather", "A cloud", "A shadow"],
+            "hindi": ["साँस", "पंख", "बादल", "परछाई"]
+        },
+        "correct": 0
+    },
+    {
+        "image": "/image/brain.gif",
+        "question": {
+            "english": "What has a foot but no toes?",
+            "hindi": "किसके पास पैर है लेकिन उंगलियाँ नहीं हैं?"
+        },
+        "options": {
+            "english": ["A ruler", "A shoe", "A table", "A chair"],
+            "hindi": ["रूलर", "जूता", "मेज", "कुर्सी"]
+        },
+        "correct": 0
+    },
+    {
+        "image": "/image/brain.gif",
+        "question": {
+            "english": "What can you hear but not see or touch?",
+            "hindi": "क्या आप सुन सकते हैं लेकिन न देख सकते हैं न छू सकते हैं?"
+        },
+        "options": {
+            "english": ["An echo", "A shadow", "A cloud", "A light"],
+            "hindi": ["प्रतिध्वनि", "परछाई", "बादल", "प्रकाश"]
+        },
+        "correct": 0
+    },
+    {
+        "image": "/image/brain.gif",
+        "question": {
+            "english": "What has a bank but no money?",
+            "hindi": "किसके पास बैंक है लेकिन पैसे नहीं हैं?"
+        },
+        "options": {
+            "english": ["A river", "A wallet", "A vault", "A market"],
+            "hindi": ["नदी", "बटुआ", "तिजोरी", "बाजार"]
+        },
+        "correct": 0
+    },
+    {
+        "image": "/image/brain.gif",
+        "question": {
+            "english": "What can you see in the dark but not in the light?",
+            "hindi": "क्या आप अंधेरे में देख सकते हैं लेकिन उजाले में नहीं?"
+        },
+        "options": {
+            "english": ["Stars", "A lamp", "A mirror", "A book"],
+            "hindi": ["तारे", "लैंप", "दर्पण", "किताब"]
+        },
+        "correct": 0
+    },
+    {
+        "image": "/image/brain.gif",
+        "question": {
+            "english": "What has a necktie but no neck?",
+            "hindi": "किसके पास नेकटाई है लेकिन गर्दन नहीं है?"
+        },
+        "options": {
+            "english": ["A shirt", "A suit", "A jacket", "A scarf"],
+            "hindi": ["कमीज", "सूट", "जैकेट", "स्कार्फ"]
+        },
+        "correct": 0
+    },
+    {
+        "image": "/image/brain.gif",
+        "question": {
+            "english": "What is full of holes but can hold a lot?",
+            "hindi": "क्या छेदों से भरा है लेकिन बहुत कुछ रख सकता है?"
+        },
+        "options": {
+            "english": ["A net", "A bucket", "A sieve", "A sponge"],
+            "hindi": ["जाल", "बाल्टी", "छलनी", "स्पंज"]
+        },
+        "correct": 0
+    },
+    {
+        "image": "/image/brain.gif",
+        "question": {
+            "english": "What has a crown but no king?",
+            "hindi": "किसके पास ताज है लेकिन कोई राजा नहीं है?"
+        },
+        "options": {
+            "english": ["A tooth", "A throne", "A castle", "A ring"],
+            "hindi": ["दांत", "सिंहासन", "महल", "अंगूठी"]
+        },
+        "correct": 0
+    },
+    {
+        "image": "/image/brain.gif",
+        "question": {
+            "english": "What can you climb but is not a mountain?",
+            "hindi": "क्या आप चढ़ सकते हैं लेकिन वह पहाड़ नहीं है?"
+        },
+        "options": {
+            "english": ["A ladder", "A hill", "A tree", "A wall"],
+            "hindi": ["सीढ़ी", "पहाड़ी", "पेड़", "दीवार"]
+        },
+        "correct": 0
+    },
+    {
+        "image": "/image/brain.gif",
+        "question": {
+            "english": "What is always running but never moves?",
+            "hindi": "क्या हमेशा दौड़ रहा है लेकिन कभी हिलता नहीं?"
+        },
+        "options": {
+            "english": ["A clock", "A river", "A car", "A fan"],
+            "hindi": ["घड़ी", "नदी", "कार", "पंखा"]
+        },
+        "correct": 0
+    },
+    {
+        "image": "/image/brain.gif",
+        "question": {
+            "english": "What has a blade but cannot cut?",
+            "hindi": "किसके पास ब्लेड है लेकिन वह काट नहीं सकता?"
+        },
+        "options": {
+            "english": ["A fan", "A knife", "A saw", "A sword"],
+            "hindi": ["पंखा", "चाकू", "आरी", "तलवार"]
+        },
+        "correct": 0
+    },
+    {
+        "image": "/image/brain.gif",
+        "question": {
+            "english": "What has a nose but cannot smell?",
+            "hindi": "किसके पास नाक है लेकिन वह सूंघ नहीं सकता?"
+        },
+        "options": {
+            "english": ["An airplane", "A dog", "A person", "A flower"],
+            "hindi": ["हवाई जहाज", "कुत्ता", "व्यक्ति", "फूल"]
+        },
+        "correct": 0
+    },
+    {
+        "image": "/image/brain.gif",
+        "question": {
+            "english": "What is always behind you but never catches up?",
+            "hindi": "क्या हमेशा आपके पीछे है लेकिन कभी नहीं पकड़ता?"
+        },
+        "options": {
+            "english": ["Your past", "Your shadow", "Your future", "Your reflection"],
+            "hindi": ["आपका अतीत", "आपकी परछाई", "आपका भविष्य", "आपका प्रतिबिंब"]
+        },
+        "correct": 0
+    },
+    {
+        "image": "/image/brain.gif",
+        "question": {
+            "english": "What has a key but cannot unlock anything?",
+            "hindi": "किसके पास चाबी है लेकिन वह कुछ भी अनलॉक नहीं कर सकता?"
+        },
+        "options": {
+            "english": ["A song", "A lock", "A door", "A box"],
+            "hindi": ["गाना", "ताला", "दरवाजा", "डिब्बा"]
+        },
+        "correct": 0
+    },
+    {
+        "image": "/image/brain.gif",
+        "question": {
+            "english": "What can you wear but cannot touch?",
+            "hindi": "क्या आप पहन सकते हैं लेकिन छू नहीं सकते?"
+        },
+        "options": {
+            "english": ["A smile", "A shirt", "A hat", "A glove"],
+            "hindi": ["मुस्कान", "कमीज", "टोपी", "दस्ताना"]
+        },
+        "correct": 0
+    },
+    {
+        "image": "/image/brain.gif",
+        "question": {
+            "english": "What has a tail but no body?",
+            "hindi": "किसके पास पूँछ है लेकिन शरीर नहीं है?"
+        },
+        "options": {
+            "english": ["A coin", "A snake", "A kite", "A dog"],
+            "hindi": ["सिक्का", "साँप", "पतंग", "कुत्ता"]
+        },
+        "correct": 0
+    },
+    {
+        "image": "/image/brain.gif",
+        "question": {
+            "english": "What is heavier the more you take away from it?",
+            "hindi": "क्या जितना आप उससे निकालते हैं उतना ही भारी होता जाता है?"
+        },
+        "options": {
+            "english": ["A burden", "A feather", "A stone", "A balloon"],
+            "hindi": ["बोझ", "पंख", "पत्थर", "गुब्बारा"]
+        },
+        "correct": 0
+    },
+    {
+        "image": "/image/brain.gif",
+        "question": {
+            "english": "What has a frame but no picture?",
+            "hindi": "किसके पास फ्रेम है लेकिन कोई तस्वीर नहीं है?"
+        },
+        "options": {
+            "english": ["A window", "A painting", "A mirror", "A book"],
+            "hindi": ["खिड़की", "चित्र", "दर्पण", "किताब"]
+        },
+        "correct": 0
+    },
+    {
+        "image": "/image/brain.gif",
+        "question": {
+            "english": "What can you open but cannot close?",
+            "hindi": "क्या आप खोल सकते हैं लेकिन बंद नहीं कर सकते?"
+        },
+        "options": {
+            "english": ["An egg", "A door", "A box", "A bottle"],
+            "hindi": ["अंडा", "दरवाजा", "डिब्बा", "बोतल"]
+        },
+        "correct": 0
+    },
+    {
+        "image": "/image/brain.gif",
+        "question": {
+            "english": "What has a wheel but no car?",
+            "hindi": "किसके पास पहिया है लेकिन कार नहीं है?"
+        },
+        "options": {
+            "english": ["A wheelbarrow", "A truck", "A bus", "A van"],
+            "hindi": ["ठेला", "ट्रक", "बस", "वैन"]
+        },
+        "correct": 0
+    },
+    {
+        "image": "/image/brain.gif",
+        "question": {
+            "english": "What is tall when young and short when old?",
+            "hindi": "क्या युवा होने पर लंबा और बूढ़ा होने पर छोटा है?"
+        },
+        "options": {
+            "english": ["A candle", "A tree", "A person", "A building"],
+            "hindi": ["मोमबत्ती", "पेड़", "व्यक्ति", "इमारत"]
+        },
+        "correct": 0
+    },
+    {
+        "image": "/image/brain.gif",
+        "question": {
+            "english": "What has a floor but no ceiling?",
+            "hindi": "किसके पास फर्श है लेकिन छत नहीं है?"
+        },
+        "options": {
+            "english": ["A stage", "A room", "A house", "A tower"],
+            "hindi": ["मंच", "कमरा", "घर", "मीनार"]
+        },
+        "correct": 0
+    },
+    {
+        "image": "/image/brain.gif",
+        "question": {
+            "english": "What can you write on but cannot erase?",
+            "hindi": "क्या आप उस पर लिख सकते हैं लेकिन मिटा नहीं सकते?"
+        },
+        "options": {
+            "english": ["A stone", "A paper", "A board", "A screen"],
+            "hindi": ["पत्थर", "कागज", "बोर्ड", "स्क्रीन"]
+        },
+        "correct": 0
+    },
+    {
+        "image": "/image/brain.gif",
+        "question": {
+            "english": "What has a door but no walls?",
+            "hindi": "किसके पास दरवाजा है लेकिन दीवारें नहीं हैं?"
+        },
+        "options": {
+            "english": ["A tent", "A house", "A room", "A castle"],
+            "hindi": ["तंबू", "घर", "कमरा", "महल"]
+        },
+        "correct": 0
+    },
+    {
+        "image": "/image/brain.gif",
+        "question": {
+            "english": "What is sweet but not sugar?",
+            "hindi": "क्या मीठा है लेकिन चीनी नहीं है?"
+        },
+        "options": {
+            "english": ["Honey", "Candy", "Chocolate", "Syrup"],
+            "hindi": ["शहद", "कैंडी", "चॉकलेट", "सिरप"]
+        },
+        "correct": 0
+    },
+    {
+        "image": "/image/brain.gif",
+        "question": {
+            "english": "What has a handle and a blade but is not a knife?",
+            "hindi": "किसके पास हैंडल और ब्लेड है लेकिन वह चाकू नहीं है?"
+        },
+        "options": {
+            "english": ["An axe", "A spoon", "A fork", "A pen"],
+            "hindi": ["कुल्हाड़ी", "चम्मच", "कांटा", "पेन"]
+        },
+        "correct": 0
+    },
+    {
+        "image": "/image/brain.gif",
+        "question": {
+            "english": "What can you drink but cannot eat?",
+            "hindi": "क्या आप पी सकते हैं लेकिन खा नहीं सकते?"
+        },
+        "options": {
+            "english": ["Water", "Soup", "Porridge", "Yogurt"],
+            "hindi": ["पानी", "सूप", "दलिया", "दही"]
+        },
+        "correct": 0
+    },
+    {
+        "image": "/image/brain.gif",
+        "question": {
+            "english": "What has a back but no front?",
+            "hindi": "किसके पास पीठ है लेकिन सामने नहीं है?"
+        },
+        "options": {
+            "english": ["A chair", "A table", "A bed", "A sofa"],
+            "hindi": ["कुर्सी", "मेज", "बिस्तर", "सोफा"]
+        },
+        "correct": 0
+    },
+    {
+        "image": "/image/brain.gif",
+        "question": {
+            "english": "What is round but not a circle?",
+            "hindi": "क्या गोल है लेकिन वृत्त नहीं है?"
+        },
+        "options": {
+            "english": ["A coin", "A plate", "A ring", "All of the above"],
+            "hindi": ["सिक्का", "प्लेट", "अंगूठी", "उपरोक्त सभी"]
+        },
+        "correct": 3
+    },
+    {
+        "image": "/image/brain.gif",
+        "question": {
+            "english": "What can you lose but never find?",
+            "hindi": "क्या आप खो सकते हैं लेकिन कभी नहीं पा सकते?"
+        },
+        "options": {
+            "english": ["Your temper", "Your keys", "Your wallet", "Your phone"],
+            "hindi": ["आपका गुस्सा", "आपकी चाबियाँ", "आपका बटुआ", "आपका फोन"]
+        },
+        "correct": 0
+    },
+    {
+        "image": "/image/brain.gif",
+        "question": {
+            "english": "What has a seat but no one sits on it?",
+            "hindi": "किसके पास सीट है लेकिन उस पर कोई नहीं बैठता?"
+        },
+        "options": {
+            "english": ["A saddle", "A chair", "A bench", "A sofa"],
+            "hindi": ["जीन", "कुर्सी", "बेंच", "सोफा"]
+        },
+        "correct": 0
+    },
+    {
+        "image": "/image/brain.gif",
+        "question": {
+            "english": "What is cold but not ice?",
+            "hindi": "क्या ठंडा है लेकिन बर्फ नहीं है?"
+        },
+        "options": {
+            "english": ["A breeze", "Snow", "Frost", "A glacier"],
+            "hindi": ["हवा", "बर्फ", "पाला", "हिमनद"]
+        },
+        "correct": 0
+    },
+    {
+        "image": "/image/brain.gif",
+        "question": {
+            "english": "What has a chain but no lock?",
+            "hindi": "किसके पास चेन है लेकिन ताला नहीं है?"
+        },
+        "options": {
+            "english": ["A bicycle", "A gate", "A door", "A box"],
+            "hindi": ["साइकिल", "दरवाजा", "फाटक", "डिब्बा"]
+        },
+        "correct": 0
+    },
+    {
+        "image": "/image/brain.gif",
+        "question": {
+            "english": "What can you cut but cannot paste?",
+            "hindi": "क्या आप काट सकते हैं लेकिन चिपका नहीं सकते?"
+        },
+        "options": {
+            "english": ["Hair", "Paper", "Cloth", "Tape"],
+            "hindi": ["बाल", "कागज", "कपड़ा", "टेप"]
+        },
+        "correct": 0
+    },
+    {
+        "image": "/image/brain.gif",
+        "question": {
+            "english": "What has a cap but no head?",
+            "hindi": "किसके पास टोपी है लेकिन सिर नहीं है?"
+        },
+        "options": {
+            "english": ["A bottle", "A hat", "A helmet", "A scarf"],
+            "hindi": ["बोतल", "टोपी", "हेलमेट", "स्कार्फ"]
+        },
+        "correct": 0
+    },
+    {
+        "image": "/image/brain.gif",
+        "question": {
+            "english": "What is bright but gives no light?",
+            "hindi": "क्या चमकीला है लेकिन कोई प्रकाश नहीं देता?"
+        },
+        "options": {
+            "english": ["A diamond", "A lamp", "A bulb", "A star"],
+            "hindi": ["हीरा", "लैंप", "बल्ब", "तारा"]
+        },
+        "correct": 0
+    },
+    {
+        "image": "/image/brain.gif",
+        "question": {
+            "english": "What has a screen but no movie?",
+            "hindi": "किसके पास स्क्रीन है लेकिन कोई फिल्म नहीं है?"
+        },
+        "options": {
+            "english": ["A window", "A television", "A projector", "A theater"],
+            "hindi": ["खिड़की", "टेलीविजन", "प्रोजेक्टर", "थिएटर"]
+        },
+        "correct": 0
+    },
+    {
+        "image": "/image/brain.gif",
+        "question": {
+            "english": "What can you ride but cannot drive?",
+            "hindi": "क्या आप सवारी कर सकते हैं लेकिन चला नहीं सकते?"
+        },
+        "options": {
+            "english": ["A horse", "A car", "A truck", "A bus"],
+            "hindi": ["घोड़ा", "कार", "ट्रक", "बस"]
+        },
+        "correct": 0
+    },
+    {
+        "image": "/image/brain.gif",
+        "question": {
+            "english": "What has a horn but does not honk?",
+            "hindi": "किसके पास हॉर्न है लेकिन वह हॉर्न नहीं बजाता?"
+        },
+        "options": {
+            "english": ["A bull", "A car", "A truck", "A train"],
+            "hindi": ["सांड", "कार", "ट्रक", "ट्रेन"]
+        },
+        "correct": 0
+    },
+    {
+        "image": "/image/brain.gif",
+        "question": {
+            "english": "What is empty but can be full?",
+            "hindi": "क्या खाली है लेकिन भरा जा सकता है?"
+        },
+        "options": {
+            "english": ["A glass", "A stone", "A cloud", "A shadow"],
+            "hindi": ["गिलास", "पत्थर", "बादल", "परछाई"]
+        },
+        "correct": 0
+    },
+    {
+        "image": "/image/brain.gif",
+        "question": {
+            "english": "What has a roof but no walls?",
+            "hindi": "किसके पास छत है लेकिन दीवारें नहीं हैं?"
+        },
+        "options": {
+            "english": ["An umbrella", "A house", "A room", "A tower"],
+            "hindi": ["छतरी", "घर", "कमरा", "मीनार"]
+        },
+        "correct": 0
+    },
+    {
+        "image": "/image/brain.gif",
+        "question": {
+            "english": "What has a belt but no waist?",
+            "hindi": "किसके पास बेल्ट है लेकिन कमर नहीं है?"
+        },
+        "options": {
+            "english": ["A car", "A trouser", "A shirt", "A jacket"],
+            "hindi": ["कार", "पैंट", "कमीज", "जैकेट"]
+        },
+        "correct": 0
+    },
+    {
+        "image": "/image/brain.gif",
+        "question": {
+            "english": "What can you fill but never empty?",
+            "hindi": "क्या आप भर सकते हैं लेकिन कभी खाली नहीं कर सकते?"
+        },
+        "options": {
+            "english": ["A hole", "A bucket", "A glass", "A bottle"],
+            "hindi": ["गड्ढा", "बाल्टी", "गिलास", "बोतल"]
+        },
+        "correct": 0
+    },
+    {
+        "image": "/image/brain.gif",
+        "question": {
+            "english": "What has a spring but no water?",
+            "hindi": "किसके पास स्प्रिंग है लेकिन पानी नहीं है?"
+        },
+        "options": {
+            "english": ["A mattress", "A river", "A lake", "A stream"],
+            "hindi": ["गद्दा", "नदी", "झील", "धारा"]
+        },
+        "correct": 0
+    },
+    {
+        "image": "/image/brain.gif",
+        "question": {
+            "english": "What is sharp but cannot cut?",
+            "hindi": "क्या तेज है लेकिन काट नहीं सकता?"
+        },
+        "options": {
+            "english": ["A needle", "A knife", "A sword", "A saw"],
+            "hindi": ["सुई", "चाकू", "तलवार", "आरी"]
+        },
+        "correct": 0
+    },
+    {
+        "image": "/image/brain.gif",
+        "question": {
+            "english": "What has a collar but no neck?",
+            "hindi": "किसके पास कॉलर है लेकिन गर्दन नहीं है?"
+        },
+        "options": {
+            "english": ["A shirt", "A jacket", "A scarf", "A tie"],
+            "hindi": ["कमीज", "जैकेट", "स्कार्फ", "टाई"]
+        },
+        "correct": 0
+    },
+    {
+        "image": "/image/brain.gif",
+        "question": {
+            "english": "What can you break without hitting it?",
+            "hindi": "क्या आप बिना मारे तोड़ सकते हैं?"
+        },
+        "options": {
+            "english": ["Silence", "A glass", "A stick", "A stone"],
+            "hindi": ["खामोशी", "काँच", "डंडा", "पत्थर"]
+        },
+        "correct": 0
+    },
+    {
+        "image": "/image/brain.gif",
+        "question": {
+            "english": "What has a trunk but no branches?",
+            "hindi": "किसके पास तना है लेकिन शाखाएँ नहीं हैं?"
+        },
+        "options": {
+            "english": ["An elephant", "A tree", "A vine", "A bush"],
+            "hindi": ["हाथी", "पेड़", "बेल", "झाड़ी"]
+        },
+        "correct": 0
+    },
+    {
+        "image": "/image/brain.gif",
+        "question": {
+            "english": "What is soft but cannot be touched?",
+            "hindi": "क्या नरम है लेकिन छुआ नहीं जा सकता?"
+        },
+        "options": {
+            "english": ["A whisper", "A pillow", "A blanket", "A sponge"],
+            "hindi": ["फुसफुसाहट", "तकिया", "कंबल", "स्पंज"]
+        },
+        "correct": 0
+    },
+    {
+        "image": "/image/brain.gif",
+        "question": {
+            "english": "What has a point but no end?",
+            "hindi": "किसके पास बिंदु है लेकिन अंत नहीं है?"
+        },
+        "options": {
+            "english": ["A needle", "A line", "A circle", "A square"],
+            "hindi": ["सुई", "रेखा", "वृत्त", "वर्ग"]
+        },
+        "correct": 0
+    },
+    {
+        "image": "/image/brain.gif",
+        "question": {
+            "english": "What can you see but cannot touch?",
+            "hindi": "क्या आप देख सकते हैं लेकिन छू नहीं सकते?"
+        },
+        "options": {
+            "english": ["A rainbow", "A cloud", "A star", "All of the above"],
+            "hindi": ["इंद्रधनुष", "बादल", "तारा", "उपरोक्त सभी"]
+        },
+        "correct": 3
+    },
+    {
+        "image": "/image/brain.gif",
+        "question": {
+            "english": "What has a rim but no tire?",
+            "hindi": "किसके पास रिम है लेकिन टायर नहीं है?"
+        },
+        "options": {
+            "english": ["A glass", "A wheel", "A car", "A bike"],
+            "hindi": ["गिलास", "पहिया", "कार", "साइकिल"]
+        },
+        "correct": 0
+    },
+    {
+        "image": "/image/brain.gif",
+        "question": {
+            "english": "What is long but has no length?",
+            "hindi": "क्या लंबा है लेकिन उसकी कोई लंबाई नहीं है?"
+        },
+        "options": {
+            "english": ["A dream", "A road", "A river", "A bridge"],
+            "hindi": ["सपना", "सड़क", "नदी", "पुल"]
+        },
+        "correct": 0
+    },
+    {
+        "image": "/image/brain.gif",
+        "question": {
+            "english": "What has a head but no hair?",
+            "hindi": "किसके पास सिर है लेकिन बाल नहीं हैं?"
+        },
+        "options": {
+            "english": ["A coin", "A person", "A doll", "A statue"],
+            "hindi": ["सिक्का", "व्यक्ति", "गुड़िया", "मूर्ति"]
+        },
+        "correct": 0
+    },
+    {
+        "image": "/image/brain.gif",
+        "question": {
+            "english": "What can you follow but cannot catch?",
+            "hindi": "क्या आप पीछा कर सकते हैं लेकिन पकड़ नहीं सकते?"
+        },
+        "options": {
+            "english": ["A shadow", "A dog", "A car", "A person"],
+            "hindi": ["परछाई", "कुत्ता", "कार", "व्यक्ति"]
+        },
+        "correct": 0
+    },
+    {
+        "image": "/image/brain.gif",
+        "question": {
+            "english": "What has a lock but no key?",
+            "hindi": "किसके पास ताला है लेकिन चाबी नहीं है?"
+        },
+        "options": {
+            "english": ["A canal", "A door", "A safe", "A box"],
+            "hindi": ["नहर", "दरवाजा", "तिजोरी", "डिब्बा"]
+        },
+        "correct": 0
+    },
+    {
+        "image": "/image/brain.gif",
+        "question": {
+            "english": "What is hot but gives no heat?",
+            "hindi": "क्या गर्म है लेकिन कोई गर्मी नहीं देता?"
+        },
+        "options": {
+            "english": ["A chili", "A fire", "A stove", "An oven"],
+            "hindi": ["मिर्च", "आग", "चूल्हा", "ओवन"]
+        },
+        "correct": 0
+    },
+    {
+        "image": "/image/brain.gif",
+        "question": {
+            "english": "What has a pocket but no money?",
+            "hindi": "किसके पास जेब है लेकिन पैसे नहीं हैं?"
+        },
+        "options": {
+            "english": ["A shirt", "A wallet", "A purse", "A bag"],
+            "hindi": ["कमीज", "बटुआ", "पर्स", "बैग"]
+        },
+        "correct": 0
+    },
+    {
+        "image": "/image/brain.gif",
+        "question": {
+            "english": "What can you smell but cannot see?",
+            "hindi": "क्या आप सूंघ सकते हैं लेकिन देख नहीं सकते?"
+        },
+        "options": {
+            "english": ["A scent", "A flower", "A candle", "A book"],
+            "hindi": ["खुशबू", "फूल", "मोमबत्ती", "किताब"]
+        },
+        "correct": 0
+    },
+    {
+        "image": "/image/brain.gif",
+        "question": {
+            "english": "What has a handle but cannot be held?",
+            "hindi": "किसके पास हैंडल है लेकिन उसे पकड़ा नहीं जा सकता?"
+        },
+        "options": {
+            "english": ["A name", "A mug", "A door", "A bag"],
+            "hindi": ["नाम", "मग", "दरवाजा", "बैग"]
+        },
+        "correct": 0
+    },
+    {
+        "image": "/image/brain.gif",
+        "question": {
+            "english": "What is heavy but not hard?",
+            "hindi": "क्या भारी है लेकिन कठोर नहीं है?"
+        },
+        "options": {
+            "english": ["A feather", "A stone", "A brick", "A log"],
+            "hindi": ["पंख", "पत्थर", "ईंट", "लकड़ी"]
+        },
+        "correct": 0
+    },
+    {
+        "image": "/image/brain.gif",
+        "question": {
+            "english": "What has a base but no top?",
+            "hindi": "किसके पास आधार है लेकिन शीर्ष नहीं है?"
+        },
+        "options": {
+            "english": ["A pyramid", "A mountain", "A tower", "A building"],
+            "hindi": ["पिरामिड", "पहाड़", "मीनार", "इमारत"]
+        },
+        "correct": 0
+    },
+    {
+        "image": "/image/brain.gif",
+        "question": {
+            "english": "What is silent but can be loud?",
+            "hindi": "क्या खामोश है लेकिन तेज हो सकता है?"
+        },
+        "options": {
+            "english": ["A whisper", "A shout", "A scream", "A song"],
+            "hindi": ["फुसफुसाहट", "चिल्लाहट", "चीख", "गाना"]
+        },
+        "correct": 0
+    },
+    {
+        "image": "/image/brain.gif",
+        "question": {
+            "english": "What has a path but no destination?",
+            "hindi": "किसके पास रास्ता है लेकिन कोई मंजिल नहीं है?"
+        },
+        "options": {
+            "english": ["A maze", "A road", "A bridge", "A river"],
+            "hindi": ["भूलभुलैया", "सड़क", "पुल", "नदी"]
+        },
+        "correct": 0
+    },
+    {
+        "image": "/image/brain.gif",
+        "question": {
+            "english": "What is deep but has no water?",
+            "hindi": "क्या गहरा है लेकिन उसमें पानी नहीं है?"
+        },
+        "options": {
+            "english": ["A thought", "A lake", "A river", "An ocean"],
+            "hindi": ["विचार", "झील", "नदी", "महासागर"]
+        },
+        "correct": 0
+    },
+    {
+        "image": "/image/brain.gif",
+        "question": {
+            "english": "What has a ring but no finger?",
+            "hindi": "किसके पास अंगूठी है लेकिन उंगली नहीं है?"
+        },
+        "options": {
+            "english": ["A telephone", "A hand", "A bracelet", "A watch"],
+            "hindi": ["टेलीफोन", "हाथ", "कंगन", "घड़ी"]
+        },
+        "correct": 0
+    }
+];
+        let currentQuestion = 0;
+        let score = 0;
+        let highScore = localStorage.getItem('highScore') || 0;
+        let selectedOption = null;
+        let timeLeft = 30;
+        let timerInterval = null;
+        let selectedLanguage = 'english';
+        let shuffledQuestions = [];
+
+        function selectLanguage(lang) {
+            selectedLanguage = lang;
+            showScreen('game-screen');
+            startGame();
+        }
+
+        function startGame() {
+            // Shuffle questions
+            shuffledQuestions = [...questions].sort(() => Math.random() - 0.5);
+            currentQuestion = 0;
+            score = 0;
+            document.getElementById('score').textContent = score;
+            document.getElementById('high-score').textContent = highScore;
+            loadQuestion();
+            startTimer();
+        }
+
+        function loadQuestion() {
+            if (currentQuestion >= shuffledQuestions.length) {
+                endGame();
+                return;
+            }
+
+            const question = shuffledQuestions[currentQuestion];
+            document.getElementById('question-img').src = question.image;
+            document.getElementById('question-img').alt = `Brain teaser puzzle: ${question.question[selectedLanguage]}`;
+            document.getElementById('question-text').textContent = question.question[selectedLanguage];
+
+            const optionsContainer = document.getElementById('options-container');
+            optionsContainer.innerHTML = '';
+
+            question.options[selectedLanguage].forEach((option, index) => {
+                const optionElement = document.createElement('div');
+                optionElement.className = 'option';
+                optionElement.textContent = option;
+                optionElement.onclick = () => selectOption(index);
+                optionsContainer.appendChild(optionElement);
+            });
+
+            selectedOption = null;
+            updateProgress();
+        }
+
+        function selectOption(index) {
+            const options = document.querySelectorAll('.option');
+            options.forEach(opt => opt.classList.remove('selected'));
+            options[index].classList.add('selected');
+            selectedOption = index;
+        }
+
+        function submitAnswer() {
+            if (selectedOption === null) {
+                alert(selectedLanguage === 'english' ?
+                    'Please select an answer!' :
+                    'कृपया एक उत्तर चुनें!');
+                return;
+            }
+
+            clearInterval(timerInterval);
+            const correct = selectedOption === shuffledQuestions[currentQuestion].correct;
+
+            if (correct) {
+                score += 10;
+                document.getElementById('score').textContent = score;
+            }
+
+            showScreen('result-screen');
+            const resultMessage = document.getElementById('result-message');
+            resultMessage.textContent = correct ?
+                (selectedLanguage === 'english' ?
+                    '✅ Correct! Well done!' :
+                    '✅ सही! बहुत अच्छे!') :
+                (selectedLanguage === 'english' ?
+                    `❌ Wrong! The correct answer was: ${shuffledQuestions[currentQuestion].options[selectedLanguage][shuffledQuestions[currentQuestion].correct]}` :
+                    `❌ गलत! सही उत्तर था: ${shuffledQuestions[currentQuestion].options[selectedLanguage][shuffledQuestions[currentQuestion].correct]}`);
+            resultMessage.className = 'result-message ' + (correct ? 'correct' : 'incorrect');
+        }
+
+        function nextQuestion() {
+            currentQuestion++;
+            if (currentQuestion < shuffledQuestions.length) {
+                showScreen('game-screen');
+                timeLeft = 30;
+                document.getElementById('timer').textContent = `Time: ${timeLeft}s`;
+                loadQuestion();
+                startTimer();
+            } else {
+                endGame();
+            }
+        }
+
+        function startTimer() {
+            clearInterval(timerInterval);
+            timeLeft = 30;
+            document.getElementById('timer').textContent = `Time: ${timeLeft}s`;
+
+            timerInterval = setInterval(() => {
+                timeLeft--;
+                document.getElementById('timer').textContent = `Time: ${timeLeft}s`;
+
+                if (timeLeft <= 0) {
+                    clearInterval(timerInterval);
+                    submitAnswer();
+                }
+            }, 1000);
+        }
+
+        function updateProgress() {
+            const progress = ((currentQuestion + 1) / shuffledQuestions.length) * 100;
+            document.getElementById('progress-bar').style.width = progress + '%';
+        }
+
+        function endGame() {
+            showScreen('game-over-screen');
+            document.getElementById('final-score').textContent = score;
+
+            if (score > highScore) {
+                highScore = score;
+                localStorage.setItem('highScore', highScore);
+            }
+            document.getElementById('game-over-high-score').textContent = highScore;
+
+            const performanceMessage = document.getElementById('performance-message');
+            const percentage = (score / (shuffledQuestions.length * 10)) * 100;
+
+            if (selectedLanguage === 'english') {
+                if (percentage >= 80) {
+                    performanceMessage.textContent = 'Brilliant! You have an exceptional brain!';
+                } else if (percentage >= 60) {
+                    performanceMessage.textContent = 'Great job! Your thinking skills are impressive!';
+                } else if (percentage >= 40) {
+                    performanceMessage.textContent = 'Good effort! Keep challenging your brain!';
+                } else {
+                    performanceMessage.textContent = 'Nice try! Practice makes perfect!';
+                }
+            } else {
+                if (percentage >= 80) {
+                    performanceMessage.textContent = 'शानदार! आपका दिमाग असाधारण है!';
+                } else if (percentage >= 60) {
+                    performanceMessage.textContent = 'शानदार काम! आपकी सोचने की क्षमता प्रभावशाली है!';
+                } else if (percentage >= 40) {
+                    performanceMessage.textContent = 'अच्छा प्रयास! अपने दिमाग को चुनौती देते रहें!';
+                } else {
+                    performanceMessage.textContent = 'अच्छा प्रयास! अभ्यास से पूर्णता आती है!';
+                }
+            }
+        }
+
+        function restartGame() {
+            currentQuestion = 0;
+            score = 0;
+            selectedOption = null;
+            document.getElementById('score').textContent = '0';
+            document.getElementById('high-score').textContent = highScore;
+            showScreen('start-screen');
+        }
+
+        function showScreen(screenId) {
+            document.querySelectorAll('.screen').forEach(screen => {
+                screen.classList.remove('active');
+            });
+            document.getElementById(screenId).classList.add('active');
+        }
+
+        // Initialize game
+        document.addEventListener('DOMContentLoaded', () => {
+            document.getElementById('high-score').textContent = highScore;
+            showScreen('start-screen');
+        });
+    </script>
+</body>
+
+</html>
